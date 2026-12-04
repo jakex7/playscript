@@ -1,4 +1,8 @@
-<h1 align="center">{ } Playscript</h1>
+<p align="center">
+  <img src="public/favicon.svg" width="96" height="96" alt="Playscript logo">
+</p>
+
+<h1 align="center">Playscript</h1>
 
 <p align="center">
   A small JavaScript / TypeScript playground.<br>

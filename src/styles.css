@@ -99,9 +99,9 @@ body {
 }
 
 .brand-mark {
-  color: var(--accent);
-  font-family: ui-monospace, Menlo, monospace;
-  font-weight: 700;
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .segmented {

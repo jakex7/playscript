@@ -80,9 +80,7 @@ export function App() {
     <div className="app">
       <header className="header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            {'{ }'}
-          </span>
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
           Playscript
         </div>
         <div className="segmented" role="radiogroup" aria-label="Language">
