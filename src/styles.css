@@ -6,7 +6,6 @@
   --text: #1f1f1f;
   --muted: #6c664b;
   --accent: #644ac9;
-  --accent-text: #ffffff;
   --ok: #14710a;
   --running: #846e15;
   --error: #cb3a2a;
@@ -34,7 +33,6 @@
     --text: #f8f8f2;
     --muted: #8b90b0;
     --accent: #bd93f9;
-    --accent-text: #21222c;
     --ok: #50fa7b;
     --running: #f1fa8c;
     --error: #ff5555;
@@ -135,8 +133,8 @@ body {
   border: 0;
   border-radius: 8px;
   padding: 6px 12px;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: #2e9e5b;
+  color: #101914;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -150,7 +148,7 @@ body {
 .run-button kbd {
   font-family: var(--ui-font);
   font-size: 11px;
-  opacity: 0.75;
+  opacity: 0.95;
 }
 
 .run-button kbd:first-of-type {
