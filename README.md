@@ -1,4 +1,8 @@
-<h1 align="center">{ } Playscript</h1>
+<p align="center">
+  <img src="public/favicon.svg" width="96" height="96" alt="PlayScript logo">
+</p>
+
+<h1 align="center">PlayScript</h1>
 
 <p align="center">
   A small JavaScript / TypeScript playground.<br>
@@ -12,7 +16,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-    <img alt="Playscript: TypeScript code on the left, its results on the matching lines on the right" src="docs/screenshot-light.png">
+    <img alt="PlayScript: TypeScript code on the left, its results on the matching lines on the right" src="docs/screenshot-light.png">
   </picture>
 </p>
 
