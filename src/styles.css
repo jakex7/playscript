@@ -226,6 +226,10 @@ button:focus-visible {
   background: var(--line-error);
 }
 
+.pane-output .monaco-editor .cursors-layer {
+  visibility: hidden;
+}
+
 /* The output's bright line number follows the code cursor (see syncActiveLine), not its own cursor. */
 .pane-output .monaco-editor .line-numbers.active-line-number {
   color: var(--vscode-editorLineNumber-foreground);
