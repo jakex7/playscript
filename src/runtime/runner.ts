@@ -50,15 +50,32 @@ export class Runner {
 
     // A fatal error (no source line) must not be replaced by a later 'done'.
     let fatal = false
-    let lastPong = performance.now()
+    let waitingForPong = false
+    let unansweredMs = 0
+    let previousTick = performance.now()
+    const resetHeartbeat = () => {
+      waitingForPong = false
+      unansweredMs = 0
+      previousTick = performance.now()
+    }
+    document.addEventListener('visibilitychange', resetHeartbeat)
     const heartbeat = setInterval(() => {
-      if (performance.now() - lastPong > TIMEOUT_MS) {
+      if (document.hidden) return
+      const now = performance.now()
+      // A late tick can mean the page itself was suspended. Probe again on wake.
+      if (now - previousTick > PING_INTERVAL_MS * 2) resetHeartbeat()
+      if (waitingForPong) unansweredMs += now - previousTick
+      previousTick = now
+      if (unansweredMs >= TIMEOUT_MS) {
         this.stop()
         reset()
         events.onStatus({ kind: 'timeout' })
         return
       }
-      send({ type: 'ping' })
+      if (!waitingForPong) {
+        waitingForPong = true
+        send({ type: 'ping' })
+      }
     }, PING_INTERVAL_MS)
 
     const send = (msg: MainToWorker) => worker.postMessage(msg)
@@ -68,7 +85,7 @@ export class Runner {
       const msg = event.data
       switch (msg.type) {
         case 'pong':
-          lastPong = performance.now()
+          resetHeartbeat()
           return
         case 'started':
           resetTimer = setTimeout(reset, RESET_DELAY_MS)
@@ -104,6 +121,7 @@ export class Runner {
     this.cleanup = () => {
       clearTimeout(resetTimer)
       clearInterval(heartbeat)
+      document.removeEventListener('visibilitychange', resetHeartbeat)
       worker.terminate()
     }
     events.onStatus({ kind: 'running' })
