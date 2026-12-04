@@ -7,7 +7,8 @@
   --muted: #6c664b;
   --brand-green: #2e9e5b;
   --brand-white: #fff;
-  --accent: #644ac9;
+  --accent: var(--brand-green);
+  --accent-text: color-mix(in srgb, var(--accent) 72%, black);
   --ok: #14710a;
   --running: #846e15;
   --error: #cb3a2a;
@@ -34,7 +35,7 @@
     --border: #343746;
     --text: #f8f8f2;
     --muted: #8b90b0;
-    --accent: #bd93f9;
+    --accent-text: color-mix(in srgb, var(--accent) 75%, white);
     --ok: #50fa7b;
     --running: #f1fa8c;
     --error: #ff5555;
@@ -135,7 +136,7 @@ body {
   border: 0;
   border-radius: 8px;
   padding: 6px 12px;
-  background: var(--brand-green);
+  background: var(--accent);
   color: var(--brand-white);
   font: inherit;
   font-weight: 600;
@@ -286,4 +287,105 @@ button:focus-visible {
   .brand {
     display: none;
   }
+}
+
+.info-button {
+  flex: none;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.info-button:hover {
+  color: var(--accent);
+}
+
+.about {
+  width: min(340px, calc(100vw - 32px));
+  max-height: 85dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.about::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.about-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 48px 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.about-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.about-close {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+}
+
+.about-close button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.about-close button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.about dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 24px;
+  margin: 20px 16px;
+}
+
+.about dt {
+  color: var(--muted);
+}
+
+.about dd {
+  margin: 0;
+}
+
+.about a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+.about details {
+  margin: 0 16px;
+  border-top: 1px solid var(--border);
+}
+
+.about summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.about ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  line-height: 1.8;
 }
