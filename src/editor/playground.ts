@@ -110,8 +110,6 @@ export class Playground {
       quickSuggestions: false,
       guides: { indentation: false },
       unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false, nonBasicASCII: false },
-      cursorBlinking: 'solid',
-      cursorWidth: 1,
     })
     this.outputDecorations = this.output.createDecorationsCollection()
     this.activeLine = this.output.createDecorationsCollection()
@@ -153,6 +151,13 @@ export class Playground {
       // editor. Mirror them in the output editor so lines stay aligned.
       this.code.onDidContentSizeChange(() => this.syncViewZones()),
       this.code.onDidChangeCursorSelection(() => this.syncActiveLine()),
+      this.output.onMouseUp(({ event, target }) => {
+        const { CONTENT_TEXT, CONTENT_EMPTY, GUTTER_LINE_NUMBERS } = monaco.editor.MouseTargetType
+        if (target.type !== CONTENT_TEXT && target.type !== CONTENT_EMPTY && target.type !== GUTTER_LINE_NUMBERS) return
+        if (!event.leftButton || !target.position) return
+        if (target.type !== GUTTER_LINE_NUMBERS && !this.output.getSelection()?.isEmpty()) return
+        this.code.setPosition({ lineNumber: target.position.lineNumber, column: 1 })
+      }),
     )
 
     const runKey = monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter
