@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import projectLicenseUrl from '../LICENSE.txt?url&no-inline'
 import type { Lang } from './compile/compile'
 import { Playground, type Status } from './editor/playground'
 import { DEFAULT_CODE } from './sample'
 import { storage } from './storage'
+
+const licenseFiles = import.meta.glob<string>(
+  '../node_modules/{acorn,acorn-walk,magic-string,monaco-editor,react,react-dom,sucrase}/{LICENSE,ThirdPartyNotices.txt}',
+  { eager: true, import: 'default', query: '?url&no-inline' },
+)
 
 const MIN_SPLIT = 0.2
 const MAX_SPLIT = 0.8
 const SAVE_DELAY_MS = 300
 
 export function App() {
+  const aboutRef = useRef<HTMLDialogElement>(null)
   const codeRef = useRef<HTMLDivElement>(null)
   const outputRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
@@ -112,7 +119,52 @@ export function App() {
           Run <kbd>{isMac ? '⌘' : 'Ctrl'}</kbd>
           <kbd>↵</kbd>
         </button>
+        <button type="button" className="info-button" title="About PlayScript" aria-label="About PlayScript"
+          aria-haspopup="dialog" onClick={() => aboutRef.current?.showModal()}>
+          <span aria-hidden="true">ⓘ</span>
+        </button>
       </header>
+
+      <dialog
+        ref={aboutRef}
+        className="about"
+        aria-labelledby="about-title"
+        onClick={(event) => {
+          const dialog = event.currentTarget
+          if (event.target !== dialog) return
+          const { left, right, top, bottom } = dialog.getBoundingClientRect()
+          if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+            dialog.close()
+          }
+        }}
+      >
+        <form method="dialog" className="about-close">
+          <button aria-label="Close About PlayScript">×</button>
+        </form>
+        <header className="about-heading">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="22" height="22" />
+          <h2 id="about-title">About PlayScript</h2>
+        </header>
+        <dl>
+          <dt>Author</dt>
+          <dd><a href="https://github.com/jakex7">jakex7 (Jakub Grzywacz)</a></dd>
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/jakex7/playscript" target="_blank" rel="noreferrer">jakex7/playscript</a></dd>
+          <dt>License</dt>
+          <dd><a href={projectLicenseUrl} target="_blank" rel="noreferrer">MIT License</a></dd>
+        </dl>
+        <details>
+          <summary>Third-party licenses</summary>
+          <ul>
+            {Object.entries(licenseFiles).map(([path, url]) => {
+              const [name, file] = path.split('/').slice(-2)
+              return <li key={path}><a href={url} target="_blank" rel="noreferrer">
+                {name}{file === 'ThirdPartyNotices.txt' ? ' third-party notices' : ' license'}
+              </a></li>
+            })}
+          </ul>
+        </details>
+      </dialog>
 
       <main
         ref={mainRef}
