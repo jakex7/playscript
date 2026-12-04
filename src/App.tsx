@@ -81,7 +81,7 @@ export function App() {
       <header className="header">
         <div className="brand">
           <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
-          Playscript
+          PlayScript
         </div>
         <div className="segmented" role="radiogroup" aria-label="Language">
           {(['ts', 'js'] as const).map((value) => (
