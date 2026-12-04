@@ -60,8 +60,8 @@ export function renderOutput(results: Results, lineCount: number): RenderedOutpu
         push(oneLine(token.text).slice(0, room), forced ?? token.kind)
       }
     }
-    if (text.length >= MAX_LINE_LENGTH) push(' …', 'dim')
-    if (hidden > 0) push(`${SEPARATOR}… +${hidden} more`, 'dim')
+    if (text.length >= MAX_LINE_LENGTH) push(' ...', 'dim')
+    if (hidden > 0) push(`${SEPARATOR}... +${hidden} more`, 'dim')
 
     if (entries.some((e) => e.kind === 'uncaught')) errorLines.push(line)
     lines.push(text)

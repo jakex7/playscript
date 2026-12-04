@@ -26,9 +26,9 @@ const MAX_KEY_SCAN_LENGTH = 100_000
 const MAX_PROTO_WALK = 1_000
 
 /** Formats a value like `util.inspect(value)`, on a single line. */
-export function inspect(value: unknown): Token[] {
+export function inspect(value: unknown, structured = false): Token[] {
   try {
-    const ctx = createCtx()
+    const ctx = createCtx(structured)
     formatValue(ctx, value, 0)
     return finish(ctx.tokens)
   } catch {
@@ -37,9 +37,9 @@ export function inspect(value: unknown): Token[] {
 }
 
 /** Formats arguments like `console.log(...args)`, on a single line. */
-export function formatLogArgs(args: unknown[]): Token[] {
+export function formatLogArgs(args: unknown[], structured = false): Token[] {
   try {
-    const ctx = createCtx()
+    const ctx = createCtx(structured)
     let a = 0
     let join = false
     const first = args.length > 0 ? args[0] : undefined
@@ -181,6 +181,7 @@ function tryCall<R>(fn: ((self: unknown) => R) | undefined, self: unknown): R | 
 // Output
 
 interface Ctx {
+  structured: boolean
   tokens: Token[]
   /** Total text length emitted so far. */
   length: number
@@ -190,13 +191,13 @@ interface Ctx {
   depth: number
 }
 
-function createCtx(): Ctx {
-  return { tokens: [], length: 0, seen: [], circular: undefined, depth: MAX_DEPTH }
+function createCtx(structured: boolean): Ctx {
+  return { structured, tokens: [], length: 0, seen: [], circular: undefined, depth: structured ? 12 : MAX_DEPTH }
 }
 
-function emit(ctx: Ctx, text: string, kind: TokenKind): void {
+function emit(ctx: Ctx, text: string, kind: TokenKind, structure?: Token['structure']): void {
   if (text === '') return
-  ctx.tokens[ctx.tokens.length] = { text, kind }
+  ctx.tokens[ctx.tokens.length] = ctx.structured && structure ? { text, kind, structure } : { text, kind }
   ctx.length += text.length
 }
 
@@ -208,8 +209,8 @@ function finish(tokens: Token[]): Token[] {
     if (token.text === '') continue
     const text = token.text.replace(UNSAFE_CHARS_RE, escapeChar)
     const last = out.length > 0 ? out[out.length - 1] : undefined
-    if (last !== undefined && last.kind === token.kind) last.text += text
-    else out[out.length] = { text, kind: token.kind }
+    if (last !== undefined && !last.structure && !token.structure && last.kind === token.kind) last.text += text
+    else out[out.length] = { ...token, text }
   }
   return out
 }
@@ -399,13 +400,13 @@ function formatRaw(ctx: Ctx, value: object, recurseTimes: number): void {
       emit(ctx, layout.base.text, layout.base.kind)
       emit(ctx, ' ', 'plain')
     }
-    emit(ctx, layout.open, 'plain')
+    emit(ctx, layout.open, 'plain', 'open')
     let count = 0
     let stopped = false
     // Emits the separator before an entry; false once the output budget is spent.
     const entry = (): boolean => {
       if (stopped) return false
-      emit(ctx, count === 0 ? ' ' : ', ', 'plain')
+      emit(ctx, count === 0 ? ' ' : ', ', 'plain', 'item')
       count++
       if (ctx.length > MAX_OUTPUT_LENGTH) {
         stopped = true
@@ -424,7 +425,7 @@ function formatRaw(ctx: Ctx, value: object, recurseTimes: number): void {
     if (keys.length > shown && entry()) {
       emit(ctx, moreText(keys.length - shown, 'property', 'properties'), 'dim')
     }
-    emit(ctx, count === 0 ? layout.close : ` ${layout.close}`, 'plain')
+    emit(ctx, count === 0 ? layout.close : ` ${layout.close}`, 'plain', 'close')
   } finally {
     ctx.seen.pop()
   }

@@ -23,6 +23,7 @@ export type TokenKind =
   | 'warn' // console.warn text
 
 export interface Token {
+  structure?: 'open' | 'item' | 'close'
   text: string
   kind: TokenKind
 }

@@ -108,22 +108,22 @@ function makeConsole(fixedLine: number | null): Record<string, ConsoleFn> {
   }
 
   const methods: Record<string, ConsoleFn> = {
-    log: (...args) => emit('log', () => formatLogArgs(args)),
-    info: (...args) => emit('info', () => formatLogArgs(args)),
-    debug: (...args) => emit('debug', () => formatLogArgs(args)),
-    trace: (...args) => emit('log', () => [...plain('Trace: '), ...formatLogArgs(args)]),
-    warn: (...args) => emit('warn', () => formatLogArgs(args)),
-    error: (...args) => emit('error', () => formatLogArgs(args)),
-    dir: (value) => emit('log', () => inspect(value)),
-    dirxml: (...args) => emit('log', () => formatLogArgs(args)),
-    table: (value) => emit('log', () => inspect(value)),
-    group: (...args) => args.length > 0 && emit('log', () => formatLogArgs(args)),
-    groupCollapsed: (...args) => args.length > 0 && emit('log', () => formatLogArgs(args)),
+    log: (...args) => emit('log', () => formatLogArgs(args, true)),
+    info: (...args) => emit('info', () => formatLogArgs(args, true)),
+    debug: (...args) => emit('debug', () => formatLogArgs(args, true)),
+    trace: (...args) => emit('log', () => [...plain('Trace: '), ...formatLogArgs(args, true)]),
+    warn: (...args) => emit('warn', () => formatLogArgs(args, true)),
+    error: (...args) => emit('error', () => formatLogArgs(args, true)),
+    dir: (value) => emit('log', () => inspect(value, true)),
+    dirxml: (...args) => emit('log', () => formatLogArgs(args, true)),
+    table: (value) => emit('log', () => inspect(value, true)),
+    group: (...args) => args.length > 0 && emit('log', () => formatLogArgs(args, true)),
+    groupCollapsed: (...args) => args.length > 0 && emit('log', () => formatLogArgs(args, true)),
     assert: (condition, ...args) => {
       if (condition) return
       emit('error', () => [
         ...plain('Assertion failed'),
-        ...(args.length > 0 ? [...plain(': '), ...formatLogArgs(args)] : []),
+        ...(args.length > 0 ? [...plain(': '), ...formatLogArgs(args, true)] : []),
       ])
     },
     count: (name) => {
@@ -136,7 +136,7 @@ function makeConsole(fixedLine: number | null): Record<string, ConsoleFn> {
     time: (name) => void timers.set(label(name), performance.now()),
     timeLog: (name, ...args) => {
       const text = elapsed(label(name))
-      if (text) emit('log', () => [...plain(text), ...(args.length ? [...plain(' '), ...formatLogArgs(args)] : [])])
+      if (text) emit('log', () => [...plain(text), ...(args.length ? [...plain(' '), ...formatLogArgs(args, true)] : [])])
     },
     timeEnd: (name) => {
       const text = elapsed(label(name))
@@ -166,7 +166,7 @@ Object.defineProperty(self, 'console', { value: globalConsole, configurable: tru
 function installHooks(names: { value: string; console: string }) {
   const g = self as unknown as Record<string, unknown>
   g[names.value] = (line: number, value: unknown) => {
-    record(line, 'value', () => inspect(value))
+    record(line, 'value', () => inspect(value, true))
     return value
   }
   // `target` is whatever `console` means at the call site: only the global one gets a line.

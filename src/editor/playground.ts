@@ -2,6 +2,7 @@ import { compile, type CompileError, type Lang } from '../compile/compile'
 import type { Entry } from '../runtime/protocol'
 import { Runner, TIMEOUT_MS, type RunStatus } from '../runtime/runner'
 import { monaco } from './monaco'
+import { inspector } from './inspector'
 import { renderOutput, type Results } from './output'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
@@ -75,6 +76,9 @@ export class Playground {
   private autoRunTimer: ReturnType<typeof setTimeout> | undefined
   private renderFrame: number | undefined
   private zoneIds: string[] = []
+  private expanded?: monaco.editor.IContentWidget
+  private expandable = new Map<number, Entry[]>()
+  private expandedLine?: number
   private zoneKey = ''
   private zoneTotal = 0
 
@@ -152,6 +156,12 @@ export class Playground {
       this.code.onDidContentSizeChange(() => this.syncViewZones()),
       this.code.onDidChangeCursorSelection(() => this.syncActiveLine()),
       this.output.onMouseUp(({ event, target }) => {
+        const line = target.position?.lineNumber
+        if (event.leftButton && line && this.expandable.has(line) &&
+            target.type === monaco.editor.MouseTargetType.GUTTER_LINE_DECORATIONS) {
+          this.toggleInspector(line)
+          return
+        }
         const { CONTENT_TEXT, CONTENT_EMPTY, GUTTER_LINE_NUMBERS } = monaco.editor.MouseTargetType
         if (target.type !== CONTENT_TEXT && target.type !== CONTENT_EMPTY && target.type !== GUTTER_LINE_NUMBERS) return
         if (!event.leftButton || !target.position) return
@@ -198,6 +208,7 @@ export class Playground {
   }
 
   dispose() {
+    this.closeInspector()
     clearTimeout(this.autoRunTimer)
     if (this.renderFrame !== undefined) cancelAnimationFrame(this.renderFrame)
     this.runner.stop()
@@ -241,7 +252,52 @@ export class Playground {
     this.anchors.set(line, id)
   }
 
+  private dismissOutside = (event: PointerEvent) => {
+    if (!this.expanded || this.expanded.getDomNode().contains(event.target as Node)) return
+    const target = this.output.getTargetAtClientPoint(event.clientX, event.clientY)
+    if (target?.type === monaco.editor.MouseTargetType.GUTTER_LINE_DECORATIONS &&
+        target.position?.lineNumber === this.expandedLine) return
+    this.closeInspector()
+    this.scheduleRender()
+  }
+
+  private closeInspector() {
+    document.removeEventListener('pointerdown', this.dismissOutside, true)
+    if (this.expanded) this.output.removeContentWidget(this.expanded)
+    this.expanded = undefined
+    this.expandedLine = undefined
+  }
+
+  private toggleInspector(line: number) {
+    const wasOpen = this.expandedLine === line
+    this.closeInspector()
+    const entries = this.expandable.get(line)
+    if (!wasOpen && entries) {
+      const node = inspector(entries)
+      node.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          this.closeInspector()
+          this.output.focus()
+          this.scheduleRender()
+        }
+      })
+      this.expanded = {
+        getId: () => 'playscript.inspector',
+        getDomNode: () => node,
+        getPosition: () => ({
+          position: { lineNumber: line, column: 1 },
+          preference: [monaco.editor.ContentWidgetPositionPreference.BELOW, monaco.editor.ContentWidgetPositionPreference.ABOVE],
+        }),
+      }
+      this.expandedLine = line
+      this.output.addContentWidget(this.expanded)
+      document.addEventListener('pointerdown', this.dismissOutside, true)
+    }
+    this.scheduleRender()
+  }
+
   private clearResults() {
+    this.closeInspector()
     this.code.getModel()?.deltaDecorations([...this.anchors.values()], [])
     this.anchors.clear()
     this.results = new Map()
@@ -336,7 +392,14 @@ export class Playground {
       this.output.setScrollTop(this.code.getScrollTop())
     }
 
+    this.expandable = new Map([...current].filter(([, entries]) =>
+      entries.some(entry => entry.tokens.some(token => token.structure === 'open'))))
+    if (this.expandedLine && !this.expandable.has(this.expandedLine)) this.closeInspector()
     this.outputDecorations.set([
+      ...[...this.expandable.keys()].map(line => ({
+        range: new monaco.Range(line, 1, line, 1),
+        options: { linesDecorationsClassName: this.expandedLine === line ? 'ps-fold open' : 'ps-fold' },
+      })),
       ...errorLines.map((line) => ({
         range: new monaco.Range(line, 1, line, 1),
         options: { isWholeLine: true, className: 'ps-line-error' },
@@ -405,7 +468,7 @@ export class Playground {
       case undefined:
         return { kind: 'idle', text: '' }
       case 'running':
-        return { kind: 'running', text: `Running…${extra}` }
+        return { kind: 'running', text: `Running...${extra}` }
       case 'done':
         return { kind: 'ok', text: `Done in ${formatMs(s.durationMs)}${extra}` }
       case 'timeout':

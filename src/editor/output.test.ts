@@ -40,7 +40,7 @@ describe('renderOutput', () => {
 
   it('caps the number of entries per line', () => {
     const many = Array.from({ length: MAX_ENTRIES_PER_LINE + 5 }, () => value(1, 'x', 'log'))
-    expect(renderOutput(results(...many), 1).text.endsWith('… +5 more')).toBe(true)
+    expect(renderOutput(results(...many), 1).text.endsWith('... +5 more')).toBe(true)
   })
 
   it('never lets a token add an output line', () => {
@@ -52,6 +52,6 @@ describe('renderOutput', () => {
   it('adds entries the worker dropped to the "more" count', () => {
     const more: Entry = { line: 1, kind: 'more', tokens: [], count: 900 }
     const out = renderOutput(results(value(1, '0', 'log'), value(1, '1', 'log'), more), 1)
-    expect(out.text).toBe('0 · 1 · … +900 more')
+    expect(out.text).toBe('0 · 1 · ... +900 more')
   })
 })
