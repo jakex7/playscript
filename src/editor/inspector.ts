@@ -4,6 +4,8 @@ import type { Entry } from '../runtime/protocol'
 export function inspector(entries: Entry[]): HTMLElement {
   const panel = document.createElement('div')
   panel.className = 'ps-inspector'
+  // Let the browser scroll this panel before Monaco can consume the wheel event.
+  panel.addEventListener('wheel', event => event.stopPropagation(), { passive: true })
   for (const entry of entries) {
     const root = document.createElement('div')
     panel.append(root)

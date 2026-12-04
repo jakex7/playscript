@@ -399,7 +399,14 @@ button:focus-visible {
   background: var(--muted);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m4 2 4 4-4 4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.ps-fold.open::before, .ps-inspector details[open] > summary::before { transform: rotate(90deg); }
+.ps-fold.open {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 3px;
+}
+.ps-fold.open::before, .ps-inspector details[open] > summary::before {
+  background: var(--accent-text);
+  transform: rotate(90deg);
+}
 .ps-inspector > div {
   position: relative;
   padding-left: 16px;
@@ -411,11 +418,15 @@ button:focus-visible {
 }
 .ps-inspector {
   max-height: 45vh;
+  overscroll-behavior: contain;
   max-width: 90%;
   overflow: auto;
   padding: 6px 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-left: 3px solid var(--accent-text);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 24%);
   color: var(--text);
   font: 14px/22px ui-monospace, Menlo, Consolas, monospace;
   white-space: pre;
