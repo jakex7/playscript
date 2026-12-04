@@ -5,6 +5,8 @@
   --border: #e6e0c8;
   --text: #1f1f1f;
   --muted: #6c664b;
+  --brand-green: #2e9e5b;
+  --brand-white: #fff;
   --accent: #644ac9;
   --ok: #14710a;
   --running: #846e15;
@@ -133,8 +135,8 @@ body {
   border: 0;
   border-radius: 8px;
   padding: 6px 12px;
-  background: #2e9e5b;
-  color: #101914;
+  background: var(--brand-green);
+  color: var(--brand-white);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -148,7 +150,6 @@ body {
 .run-button kbd {
   font-family: var(--ui-font);
   font-size: 11px;
-  opacity: 0.95;
 }
 
 .run-button kbd:first-of-type {
