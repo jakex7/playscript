@@ -55,6 +55,8 @@ export class Playground {
   private readonly output: Editor
   private readonly outputModel: monaco.editor.ITextModel
   private readonly outputDecorations: monaco.editor.IEditorDecorationsCollection
+  /** The code editor's current line, mirrored in the output. */
+  private readonly activeLine: monaco.editor.IEditorDecorationsCollection
   private readonly runner: Runner
   private readonly disposables: monaco.IDisposable[] = []
   private readonly options: PlaygroundOptions
@@ -112,6 +114,7 @@ export class Playground {
       cursorWidth: 1,
     })
     this.outputDecorations = this.output.createDecorationsCollection()
+    this.activeLine = this.output.createDecorationsCollection()
 
     this.runner = new Runner({
       onReset: () => {
@@ -149,6 +152,7 @@ export class Playground {
       // Widgets such as F8 error navigation or peek views insert view zones in the code
       // editor. Mirror them in the output editor so lines stay aligned.
       this.code.onDidContentSizeChange(() => this.syncViewZones()),
+      this.code.onDidChangeCursorSelection(() => this.syncActiveLine()),
     )
 
     const runKey = monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter
@@ -356,8 +360,31 @@ export class Playground {
         : [],
     )
 
+    // Replacing the output text drops its decorations, and new lines may now exist.
+    this.syncActiveLine()
+
     this.options.outputElement.classList.toggle('is-stale', this.compileError !== undefined)
     this.options.onStatus(this.status(uncaught))
+  }
+
+  /**
+   * Makes the output's line number bright on the code cursor's line. The output's own cursor
+   * line number is not bright (see styles.css), so a click in the output does not make a
+   * second bright line number.
+   */
+  private syncActiveLine() {
+    const line = this.code.getPosition()?.lineNumber
+    // Until the next render pads the output, a new code line may not exist there yet.
+    if (line === undefined || line > this.outputModel.getLineCount()) {
+      this.activeLine.clear()
+      return
+    }
+    this.activeLine.set([
+      {
+        range: new monaco.Range(line, 1, line, 1),
+        options: { lineNumberClassName: 'ps-active-line-number' },
+      },
+    ])
   }
 
   private status(uncaught: Entry | undefined): Status {
