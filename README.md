@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://jakex7.github.io/playscript/"><b>Open the playground →</b></a>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
     <img alt="Playscript: TypeScript code on the left, its results on the matching lines on the right" src="docs/screenshot-light.png">
