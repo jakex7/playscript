@@ -97,7 +97,10 @@ export function App() {
             </button>
           ))}
         </div>
-        <div className="header-spacer" />
+        <div className={`status status-${status.kind}`} role="status" aria-live="polite">
+          <span className="status-dot" aria-hidden="true" />
+          <span className="status-text">{status.text}</span>
+        </div>
         <button
           type="button"
           className="run-button"
@@ -127,12 +130,6 @@ export function App() {
         />
         <div ref={outputRef} className="pane pane-output" aria-label="Results" />
       </main>
-
-      <footer className={`status status-${status.kind}`} role="status" aria-live="polite">
-        <span className="status-dot" aria-hidden="true" />
-        <span className="status-text">{status.text}</span>
-        <span className="status-hint">{lang === 'ts' ? 'TypeScript' : 'JavaScript'} · runs in a Web Worker</span>
-      </footer>
     </div>
   )
 }

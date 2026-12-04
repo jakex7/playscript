@@ -73,7 +73,7 @@ body {
 
 .app {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   height: 100%;
 }
 
@@ -126,10 +126,6 @@ body {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 0 0 1px var(--border);
-}
-
-.header-spacer {
-  flex: 1;
 }
 
 .run-button {
@@ -238,16 +234,14 @@ button:focus-visible {
   color: var(--vscode-editorLineNumber-activeForeground);
 }
 
-/* Status bar -------------------------------------------------------------- */
+/* Status (in the header, left of Run) ------------------------------------ */
 
 .status {
+  flex: 1;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  min-height: 28px;
-  padding: 4px 16px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 12px;
   min-width: 0;
@@ -275,15 +269,9 @@ button:focus-visible {
 }
 
 .status-text {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.status-hint {
-  flex: none;
   white-space: nowrap;
 }
 
@@ -293,9 +281,6 @@ button:focus-visible {
     padding: 8px 12px;
   }
   .brand {
-    display: none;
-  }
-  .status-hint {
     display: none;
   }
 }
