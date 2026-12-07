@@ -1,4 +1,9 @@
-export const DEFAULT_CODE = `// Results show on the same line as the code that produces them.
+import type { Lang } from './compile/compile'
+
+function sample(lang: Lang) {
+  const stringType = lang === 'ts' ? ': string' : ''
+  const numberType = lang === 'ts' ? ': number' : ''
+  return `// Results show on the same line as the code that produces them.
 const a = 1
 a
 
@@ -14,12 +19,20 @@ for (const n of nums) {
   console.log('n =', n)
 }
 
-function greet(name: string): string {
+function greet(name${stringType})${stringType} {
   return \`Hello, \${name}!\`
 }
 greet('world')
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms${numberType}) => new Promise((resolve) => setTimeout(resolve, ms))
 await sleep(300)
 'done after 300 ms'
 `
+}
+
+const samples = { ts: sample('ts'), js: sample('js') }
+
+export function codeForLanguage(code: string | null, lang: Lang) {
+  if (code === null || code === samples.ts || code === samples.js) return samples[lang]
+  return code
+}

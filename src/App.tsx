@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import projectLicenseUrl from '../LICENSE.txt?url&no-inline'
 import type { Lang } from './compile/compile'
 import { Playground, type Status } from './editor/playground'
-import { DEFAULT_CODE } from './sample'
+import { codeForLanguage } from './sample'
 import { storage } from './storage'
 
 const licenseFiles = import.meta.glob<string>(
@@ -31,7 +31,7 @@ export function App() {
     const playground = new Playground({
       codeElement: codeRef.current,
       outputElement: outputRef.current,
-      code: storage.get('code') ?? DEFAULT_CODE,
+      code: codeForLanguage(storage.get('code'), lang),
       lang,
       onStatus: setStatus,
       onCodeChange: (code) => {

@@ -1,3 +1,4 @@
+import { codeForLanguage } from '../sample'
 import { compile, type CompileError, type Lang } from '../compile/compile'
 import type { Entry } from '../runtime/protocol'
 import { Runner, TIMEOUT_MS, type RunStatus } from '../runtime/runner'
@@ -198,7 +199,7 @@ export class Playground {
     // Anchors live in the old model; results come back from the run below.
     this.runner.stop()
     this.clearResults()
-    this.code.setModel(createCodeModel(this.code.getValue(), lang))
+    this.code.setModel(createCodeModel(codeForLanguage(this.code.getValue(), lang), lang))
     old?.dispose()
     this.run()
   }
